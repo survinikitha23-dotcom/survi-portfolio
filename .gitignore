@@ -1,0 +1,54 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment files and local credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+credentials/
+credentials.json
+credentials.*.json
+service-account*.json
+*.secret
+*.secrets
+
+# Local duplicate of the downloadable resume (kept out of the public repository)
+/public/images/resume.pdf
+/public/images/(about.png).png
+
+# Unused starter assets retained locally
+/public/icons.svg
+/src/assets/hero.png
+/src/assets/react.svg
+/src/assets/vite.svg
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
