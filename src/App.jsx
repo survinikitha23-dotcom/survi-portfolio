@@ -1,7 +1,10 @@
 
+import { useEffect, useRef, useState } from "react";
 import {
   FaArrowDown,
   FaBriefcase,
+  FaChevronLeft,
+  FaChevronRight,
   FaCode,
   FaDatabase,
   FaEnvelope,
@@ -12,8 +15,10 @@ import {
   FaPaperPlane,
   FaRobot,
   FaStar,
+  FaXmark,
 } from "react-icons/fa6";
 import { IconContext } from "react-icons";
+import { createPortal } from "react-dom";
 import { SiNodedotjs, SiReact } from "react-icons/si";
 import "./App.css";
 
@@ -55,6 +60,36 @@ const projects = [
     image: "/images/farmers.png",
     icon: <FaBriefcase />,
     repositoryUrl: "https://github.com/survinikitha23-dotcom/Local-Farmers-E-commerce-Platform",
+    overview:
+      "A PHP and MySQL produce marketplace connecting customers, local farmers, delivery staff, and administrators through an order workflow.",
+    objectives: [
+      "Help customers browse produce, build carts, and place orders.",
+      "Give farmers tools to manage products and orders.",
+      "Coordinate delivery assignments and order-status updates.",
+    ],
+    features: [
+      "Customer, farmer, delivery, and admin roles.",
+      "Product browsing, cart management, checkout, and payment options.",
+      "Order history, status tracking, wishlist, and customer feedback.",
+      "Farmer product management and delivery assignment and confirmation.",
+    ],
+    workflow: [
+      "Customers browse products and add items to a cart.",
+      "At checkout, the order and selected payment method are recorded.",
+      "Farmers process orders while administrators coordinate delivery assignments and order-status requests.",
+      "Delivery staff mark orders delivered; customers can confirm delivery and leave feedback.",
+    ],
+    screenshots: [
+      { src: "/images/farmers.png", caption: "Farmers Market landing page." },
+      {
+        src: "/images/project-screenshots/farmers-customer-login.png",
+        caption: "Customer sign-in with customer and farmer role options.",
+      },
+      {
+        src: "/images/project-screenshots/farmers-farmer-login.png",
+        caption: "Farmer sign-in and product-management entry point.",
+      },
+    ],
   },
   {
     name: "Job Portal Lite",
@@ -65,6 +100,39 @@ const projects = [
     image: "/images/jobportal.png",
     icon: <FaBriefcase />,
     repositoryUrl: "https://github.com/survinikitha23-dotcom/job-portal-lite",
+    overview:
+      "A role-based job portal with a React frontend and a Node.js/Express API backed by MongoDB.",
+    objectives: [
+      "Help students discover relevant listings and apply for jobs.",
+      "Let recruiters create accounts and publish opportunities.",
+      "Support job discovery with practical search and filtering controls.",
+    ],
+    features: [
+      "Search listings by title or company and filter by location, job type, or skill.",
+      "Student and recruiter registration and sign-in.",
+      "Recruiters can post listings; students can apply to jobs.",
+      "Listing views reflect application status for signed-in students.",
+    ],
+    workflow: [
+      "A visitor registers or signs in as a student or recruiter.",
+      "Students search and filter listings, then apply to a suitable job.",
+      "Recruiters create job listings with role, company, location, type, skills, and salary details.",
+      "The API stores jobs and applications in MongoDB.",
+    ],
+    screenshots: [
+      {
+        src: "/images/jobportal.png",
+        caption: "Job search and filters; the captured sample has no listings.",
+      },
+      {
+        src: "/images/project-screenshots/job-portal-login.png",
+        caption: "Job Portal Lite sign-in form.",
+      },
+      {
+        src: "/images/project-screenshots/job-portal-register.png",
+        caption: "Account registration with student and recruiter roles.",
+      },
+    ],
   },
   {
     name: "AI Resume Success Predictor",
@@ -75,11 +143,242 @@ const projects = [
     image: "/images/airesume.png",
     icon: <FaChartIcon />,
     repositoryUrl: "https://github.com/survinikitha23-dotcom/AI-Resume-Success-Predictor",
+    overview:
+      "A Streamlit app that compares resume content with a target job description and provides keyword, ATS, and improvement feedback. Its similarity score is not a hiring-success probability.",
+    objectives: [
+      "Compare resume content with the requirements in a job description.",
+      "Show relevant and missing skills or keywords and basic ATS checks.",
+      "Offer actionable resume suggestions without presenting a score as a job-success prediction.",
+    ],
+    features: [
+      "Upload a text-based PDF resume and extract its text.",
+      "Calculate TF-IDF text similarity and skill-keyword matches.",
+      "Report matched and missing terms with basic ATS compatibility checks.",
+      "Provide local suggestions, with optional Gemini-generated feedback when configured.",
+    ],
+    workflow: [
+      "Upload a PDF resume and paste the target job description.",
+      "The app extracts resume text and runs local keyword and ATS checks.",
+      "Review text similarity, matched and missing skills, and improvement suggestions.",
+      "Gemini feedback can supplement local suggestions when an API key is configured.",
+    ],
+    screenshots: [
+      {
+        src: "/images/airesume.png",
+        caption: "AI Resume Success Predictor sign-in and account options.",
+      },
+    ],
+    detailsTags: [
+      "Python",
+      "Streamlit",
+      "PyMuPDF",
+      "Scikit-learn",
+      "Google GenAI SDK",
+      "python-dotenv",
+    ],
   },
 ];
 
 function FaChartIcon() {
   return <FaStar />;
+}
+
+function ProjectModal({ project, initialView, onClose }) {
+  const [view, setView] = useState(initialView);
+  const [screenshotIndex, setScreenshotIndex] = useState(0);
+  const closeButtonRef = useRef(null);
+  const returnFocusRef = useRef(null);
+  const screenshots = project.screenshots;
+  const currentScreenshot = screenshots[screenshotIndex];
+
+  useEffect(() => {
+    returnFocusRef.current = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (returnFocusRef.current instanceof HTMLElement) {
+        returnFocusRef.current.focus();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        onClose();
+      } else if (view === "gallery" && screenshots.length > 1) {
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          setScreenshotIndex((index) => (index + 1) % screenshots.length);
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          setScreenshotIndex(
+            (index) => (index - 1 + screenshots.length) % screenshots.length,
+          );
+        }
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose, screenshots.length, view]);
+
+  function changeScreenshot(direction) {
+    setScreenshotIndex(
+      (index) => (index + direction + screenshots.length) % screenshots.length,
+    );
+  }
+
+  return (
+    <div
+      className="project-modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        className={`project-modal ${view === "gallery" ? "project-gallery-modal" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+        tabIndex="-1"
+      >
+        <header className="project-modal-header">
+          <div>
+            <p>{view === "gallery" ? "PROJECT SCREENSHOTS" : "PROJECT DETAILS"}</p>
+            <h2 id="project-modal-title">{project.name}</h2>
+          </div>
+          <button
+            ref={closeButtonRef}
+            className="project-modal-close"
+            type="button"
+            onClick={onClose}
+            aria-label="Close project dialog"
+          >
+            <FaXmark />
+          </button>
+        </header>
+
+        {view === "details" ? (
+          <div className="project-modal-content">
+            <section className="project-detail-intro" aria-label="Project overview">
+              <h3>Overview</h3>
+              <p>{project.overview}</p>
+            </section>
+
+            <div className="project-detail-grid">
+              <section className="project-detail-block">
+                <h3>Objectives</h3>
+                <ul>
+                  {project.objectives.map((objective) => (
+                    <li key={objective}>{objective}</li>
+                  ))}
+                </ul>
+              </section>
+              <section className="project-detail-block">
+                <h3>Key Features</h3>
+                <ul>
+                  {project.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+              </section>
+              <section className="project-detail-block">
+                <h3>Project Workflow</h3>
+                <ol>
+                  {project.workflow.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </section>
+              <section className="project-detail-block">
+                <h3>Technologies Used</h3>
+                <div className="project-detail-tags">
+                  {(project.detailsTags || project.tags).map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+              </section>
+            </div>
+
+            <section className="project-detail-screenshots">
+              <div className="project-detail-section-heading">
+                <h3>Project Screenshots</h3>
+                <button
+                  type="button"
+                  className="project-text-button"
+                  onClick={() => setView("gallery")}
+                >
+                  View Gallery
+                </button>
+              </div>
+              <div className="project-screenshot-grid">
+                {screenshots.map((screenshot, index) => (
+                  <button
+                    className="project-screenshot-thumb"
+                    key={screenshot.src}
+                    type="button"
+                    onClick={() => {
+                      setScreenshotIndex(index);
+                      setView("gallery");
+                    }}
+                    aria-label={`Open screenshot: ${screenshot.caption}`}
+                  >
+                    <img src={screenshot.src} alt="" loading="lazy" />
+                    <span>{screenshot.caption}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <a
+              className="project-modal-repository"
+              href={project.repositoryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaGithub /> View GitHub Repository
+            </a>
+          </div>
+        ) : (
+          <div className="project-gallery-content">
+            <div className="project-gallery-stage">
+              <img
+                key={currentScreenshot.src}
+                src={currentScreenshot.src}
+                alt={`${project.name}: ${currentScreenshot.caption}`}
+              />
+            </div>
+            <p className="project-gallery-caption">{currentScreenshot.caption}</p>
+            <div className="project-gallery-controls">
+              <button
+                type="button"
+                onClick={() => changeScreenshot(-1)}
+                disabled={screenshots.length < 2}
+                aria-label="Previous screenshot"
+              >
+                <FaChevronLeft /> Previous
+              </button>
+              <span aria-live="polite">
+                {screenshotIndex + 1} / {screenshots.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => changeScreenshot(1)}
+                disabled={screenshots.length < 2}
+                aria-label="Next screenshot"
+              >
+                Next <FaChevronRight />
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
 }
 
 function handleContactSubmit(event) {
@@ -108,6 +407,14 @@ function handleContactSubmit(event) {
 }
 
 function App() {
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [initialModalView, setInitialModalView] = useState("details");
+
+  function openProject(project, view) {
+    setInitialModalView(view);
+    setSelectedProject(project);
+  }
+
   const portfolio = (
     <div className="portfolio">
       <header className="site-header">
@@ -232,7 +539,14 @@ function App() {
             {projects.map((project) => (
               <article className="project-card" key={project.name}>
                 <div className="project-preview">
-                  <img className="project-preview-image" src={project.image} alt={`${project.name} homepage screenshot`} loading="lazy" decoding="async" />
+                  <button
+                    className="project-preview-trigger"
+                    type="button"
+                    onClick={() => openProject(project, "gallery")}
+                    aria-label={`View screenshots for ${project.name}`}
+                  >
+                    <img className="project-preview-image" src={project.image} alt={`${project.name} screenshot`} loading="lazy" decoding="async" />
+                  </button>
                   <span className="project-badge" aria-hidden="true">{project.icon}</span>
                 </div>
                 <div className="project-body">
@@ -241,7 +555,13 @@ function App() {
                   <div className="project-tags">
                     {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
                   </div>
-                  <div className="project-actions" aria-label={`${project.name} links`}>
+                  <div className="project-actions" role="group" aria-label={`${project.name} links`}>
+                    <button type="button" onClick={() => openProject(project, "details")}>
+                      View Details
+                    </button>
+                    <button type="button" onClick={() => openProject(project, "gallery")}>
+                      View Screenshots
+                    </button>
                     <a href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">
                       <FaGithub /> GitHub
                     </a>
@@ -298,6 +618,15 @@ function App() {
   return (
     <IconContext.Provider value={{ attr: { "aria-hidden": true, focusable: "false" } }}>
       {portfolio}
+      {selectedProject &&
+        createPortal(
+          <ProjectModal
+            project={selectedProject}
+            initialView={initialModalView}
+            onClose={() => setSelectedProject(null)}
+          />,
+          document.body,
+        )}
     </IconContext.Provider>
   );
 }
